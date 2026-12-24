@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -47,7 +48,7 @@ public final class Catching {
 		}
 
 		player.setAttached(ModAttachments.CATCH_STARTED, now);
-		player.swing(hand, true);
+		player.swing(hand, player.getItemInHand(hand).getAttackAnimation(), true);
 		tick(player);
 	}
 
@@ -119,7 +120,7 @@ public final class Catching {
 		projectile.discard();
 
 		if (!player.getInventory().add(stack)) {
-			player.drop(stack, false);
+			player.drop(stack, false, Prediction.SERVER_ONLY);
 		}
 
 		if (hot && !player.fireImmune() && !player.hasEffect(MobEffects.FIRE_RESISTANCE)) {
