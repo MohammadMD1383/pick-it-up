@@ -1,5 +1,6 @@
 package io.github.mohammadmd1383.pickitup.test;
 
+import io.github.mohammadmd1383.pickitup.ModConfig;
 import io.github.mohammadmd1383.pickitup.PickItUp;
 import io.github.mohammadmd1383.pickitup.client.PickItUpClient;
 import org.spongepowered.asm.mixin.MixinEnvironment;
@@ -67,9 +68,9 @@ public class PickItUpClientGameTest implements FabricClientGameTest {
 			expectItem(game, "arrow", false, "caught without a free hand");
 
 			// Switched off.
-			game.getServer().runCommand("gamerule pickitup:catch_projectiles false");
+			game.getServer().runOnServer(_ -> ModConfig.get().catchProjectiles = false);
 			shoot(context, game, "arrow", 1, false);
-			expectItem(game, "arrow", false, "caught although the game rule is off");
+			expectItem(game, "arrow", false, "caught although it is switched off");
 		}
 	}
 

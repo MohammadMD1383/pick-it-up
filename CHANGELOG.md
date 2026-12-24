@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Fixed servers with the mod turning away players who don't have it. The settings caused this as game rules, so they are now in `config/pickitup.json`.
+
 ## 1.0.0
 
 - Pick up arrows shot by mobs, including tipped ones, by walking over them.

@@ -38,10 +38,10 @@ public final class Loot {
 
 	/** Whether this mod should let players collect the given landed arrow or trident, which vanilla would refuse. */
 	public static boolean canPickUp(AbstractArrow arrow) {
-		return arrow.level() instanceof ServerLevel level
+		return !arrow.level().isClientSide()
 				&& isMobLaunched(arrow)
 				&& !arrow.is(ModTags.CANNOT_PICK_UP)
-				&& level.getGameRules().get(arrow instanceof ThrownTrident ? ModGameRules.PICK_UP_TRIDENTS : ModGameRules.PICK_UP_ARROWS);
+				&& (arrow instanceof ThrownTrident ? ModConfig.get().pickUpTridents : ModConfig.get().pickUpArrows);
 	}
 
 	/** The item for a projectile, or an empty stack if it isn't something a player could hold. */
@@ -57,7 +57,7 @@ public final class Loot {
 
 	/** Mobs throw factory-new tridents forever. One that was used as a weapon should look like it. */
 	private static ItemStack trident(ItemStack stack, ServerLevel level) {
-		if (level.getGameRules().get(ModGameRules.WORN_TRIDENTS) && stack.isDamageableItem() && !stack.isDamaged()) {
+		if (ModConfig.get().wornTridents && stack.isDamageableItem() && !stack.isDamaged()) {
 			RandomSource random = level.getRandom();
 			// Between 25% and 75% of the durability is gone.
 			stack.setDamageValue((int) (stack.getMaxDamage() * (0.25F + random.nextFloat() * 0.5F)));
@@ -103,7 +103,7 @@ public final class Loot {
 	/** Runs after a player took a projectile, whether from the ground or out of the air. */
 	public static void onTaken(Projectile projectile, Player player, ServerLevel level) {
 		if (projectile instanceof ThrownTrident && projectile.getOwner() instanceof LivingEntity owner && !(owner instanceof Player)
-				&& level.getGameRules().get(ModGameRules.DISARM_THROWERS)) {
+				&& ModConfig.get().disarmThrowers) {
 			disarm(owner, projectile, level);
 		}
 	}

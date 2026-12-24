@@ -31,15 +31,15 @@ Needs [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrin
 
 ## Settings
 
-Every part is a game rule, all `true` by default. Change them with `/gamerule` or on the Create World screen.
+The server's settings are in `config/pickitup.json`, all `true` by default. Run `/reload` after changing them.
 
-| Game rule | |
+| Setting | |
 | --- | --- |
-| `pickitup:pick_up_arrows` | Arrows can be picked up |
-| `pickitup:pick_up_tridents` | Tridents can be picked up |
-| `pickitup:worn_tridents` | Tridents have lost durability |
-| `pickitup:disarm_throwers` | Taking a trident disarms the mob |
-| `pickitup:catch_projectiles` | Projectiles can be caught |
+| `pickUpArrows` | Arrows can be picked up |
+| `pickUpTridents` | Tridents can be picked up |
+| `wornTridents` | Tridents have lost durability |
+| `disarmThrowers` | Taking a trident disarms the mob |
+| `catchProjectiles` | Projectiles can be caught |
 
 Data packs can exclude projectiles with the entity type tags `pickitup:cannot_pick_up` and `pickitup:cannot_catch`.
 

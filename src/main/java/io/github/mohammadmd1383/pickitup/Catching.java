@@ -43,7 +43,7 @@ public final class Catching {
 
 		InteractionHand hand = freeHand(player);
 
-		if (hand == null || !player.isAlive() || player.isSpectator() || !level.getGameRules().get(ModGameRules.CATCH_PROJECTILES)) {
+		if (hand == null || !player.isAlive() || player.isSpectator() || !ModConfig.get().catchProjectiles) {
 			return;
 		}
 

@@ -6,9 +6,10 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.mohammadmd1383.pickitup.Loot;
-import io.github.mohammadmd1383.pickitup.ModGameRules;
+import io.github.mohammadmd1383.pickitup.PickItUp;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -187,11 +188,15 @@ public class PickItUpGameTest {
 		return BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(id)).create(level, EntitySpawnReason.COMMAND);
 	}
 
+	/** Fabric API disconnects clients that lack an entry of a synced registry, so stay out of all of them. */
 	@GameTest
-	public void rulesAreOnByDefault(GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
-		check(helper, level.getGameRules().get(ModGameRules.PICK_UP_ARROWS), "pick_up_arrows");
-		check(helper, level.getGameRules().get(ModGameRules.CATCH_PROJECTILES), "catch_projectiles");
+	public void playersWithoutTheModCanJoin(GameTestHelper helper) {
+		for (Registry<?> registry : BuiltInRegistries.REGISTRY) {
+			for (Identifier id : registry.keySet()) {
+				check(helper, !id.getNamespace().equals(PickItUp.MOD_ID), id + " is registered in " + registry.key());
+			}
+		}
+
 		helper.succeed();
 	}
 
