@@ -1,20 +1,30 @@
 package io.github.mohammadmd1383.pickitup.test;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 import io.github.mohammadmd1383.pickitup.Loot;
 import io.github.mohammadmd1383.pickitup.ModGameRules;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -106,6 +116,75 @@ public class PickItUpGameTest {
 		check(helper, Loot.isMobLaunched(fireball), "fireball should be marked as launched by a mob");
 		check(helper, Loot.itemFor(fireball, helper.getLevel()).is(Items.FIRE_CHARGE), "expected a fire charge");
 		helper.succeed();
+	}
+
+	/** Makes real mobs use their real ranged attack and checks what each projectile would give. */
+	@GameTest
+	public void realAttacksGiveTheRightItems(GameTestHelper helper) {
+		Map<String, ItemStack> expected = new LinkedHashMap<>();
+		expected.put("skeleton", new ItemStack(Items.ARROW));
+		expected.put("stray", PotionContents.createItemStack(Items.TIPPED_ARROW, Potions.SLOWNESS));
+		expected.put("bogged", PotionContents.createItemStack(Items.TIPPED_ARROW, Potions.POISON));
+		expected.put("parched", PotionContents.createItemStack(Items.TIPPED_ARROW, Potions.WEAKNESS));
+		expected.put("illusioner", new ItemStack(Items.ARROW));
+		expected.put("drowned", new ItemStack(Items.TRIDENT));
+		expected.put("witch", new ItemStack(Items.SPLASH_POTION));
+		expected.put("snow_golem", new ItemStack(Items.SNOWBALL));
+		expected.put("wither", ItemStack.EMPTY);
+		expected.put("llama", ItemStack.EMPTY);
+
+		ServerLevel level = helper.getLevel();
+		Mob target = mob(helper, EntityTypes.VILLAGER);
+		target.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(TARGET)));
+		List<String> problems = new ArrayList<>();
+
+		expected.forEach((id, wanted) -> {
+			Mob mob = (Mob) create(id, level);
+			mob.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(MOB)));
+
+			if (id.equals("drowned")) {
+				mob.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TRIDENT));
+			} else if (wanted.is(Items.ARROW) || wanted.is(Items.TIPPED_ARROW)) {
+				mob.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOW));
+			}
+
+			((RangedAttackMob) mob).performRangedAttack(target, 1);
+			List<Projectile> shots = level.getEntitiesOfClass(Projectile.class, mob.getBoundingBox().inflate(12), shot -> shot.getOwner() == mob);
+
+			if (shots.isEmpty()) {
+				problems.add(id + " launched nothing");
+			}
+
+			for (Projectile shot : shots) {
+				ItemStack actual = Loot.itemFor(shot, level);
+				boolean matches = wanted.isEmpty() ? actual.isEmpty()
+						: wanted.is(Items.TIPPED_ARROW) ? ItemStack.isSameItemSameComponents(actual, wanted)
+						: actual.is(wanted.getItem());
+
+				if (!matches || !Loot.isMobLaunched(shot)) {
+					problems.add(id + " gave " + actual + " " + actual.getComponentsPatch() + ", marked: " + Loot.isMobLaunched(shot));
+				}
+
+				shot.discard();
+			}
+		});
+
+		check(helper, problems.isEmpty(), String.join("; ", problems));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void knockedBackProjectileIsNoLongerTheMobs(GameTestHelper helper) {
+		Mob skeleton = mob(helper, EntityTypes.SKELETON);
+		Arrow arrow = new Arrow(helper.getLevel(), skeleton, new ItemStack(Items.ARROW), null);
+		check(helper, Loot.isMobLaunched(arrow), "should start out marked");
+		arrow.setOwner(helper.makeMockPlayer(GameType.SURVIVAL));
+		check(helper, !Loot.isMobLaunched(arrow), "should not be marked once a player owns it");
+		helper.succeed();
+	}
+
+	private static Entity create(String id, ServerLevel level) {
+		return BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(id)).create(level, EntitySpawnReason.COMMAND);
 	}
 
 	@GameTest
