@@ -50,9 +50,9 @@ Needs Java 25. `./gradlew build` builds the mod into `build/libs` and runs the s
 ## Releasing
 
 1. Set `version` in `gradle.properties` and add a section for it to `CHANGELOG.md`.
-2. Push a matching tag, such as `v1.1.0`.
+2. Run the *Release* workflow from the Actions tab, or push a matching tag such as `v1.1.0`.
 
-The release workflow builds it, creates the GitHub release, and publishes to each site that is set up under *Settings > Secrets and variables > Actions*:
+It builds the mod, creates the tag and GitHub release, and publishes to each site that is set up under *Settings > Secrets and variables > Actions*:
 
 | Site | Secret | Variable |
 | --- | --- | --- |

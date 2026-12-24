@@ -1,4 +1,5 @@
-# Push a tag such as v1.2.3 to build that version, create its GitHub release and publish it.
+# Builds the version in gradle.properties, creates its tag and GitHub release, and publishes it.
+# Start it from the Actions tab, or by pushing a tag such as v1.2.3.
 #
 # Modrinth:   add the secret MODRINTH_TOKEN and the variable MODRINTH_PROJECT_ID
 # CurseForge: add the secret CURSEFORGE_TOKEN and the variable CURSEFORGE_PROJECT_ID
@@ -6,6 +7,7 @@
 name: Release
 
 on:
+  workflow_dispatch:
   push:
     tags: ['v*']
 
@@ -13,20 +15,27 @@ permissions:
   contents: write
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
 
 jobs:
   release:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Check that the tag matches the mod version
+      - name: Check the version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version="$(sed -n 's/^version=//p' gradle.properties)"
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "::error::Tag $GITHUB_REF_NAME does not match version=$version in gradle.properties"
             exit 1
           fi
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "::error::v$version is already released. Raise version in gradle.properties first."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
@@ -38,7 +47,7 @@ jobs:
         run: |
           {
             echo 'CHANGELOG<<END_OF_CHANGELOG'
-            awk -v v="${GITHUB_REF_NAME#v}" '/^## /{on=($2==v); next} on' CHANGELOG.md
+            awk -v v="$VERSION" '/^## /{on=($2==v); next} on' CHANGELOG.md
             echo 'END_OF_CHANGELOG'
           } >> "$GITHUB_ENV"
       - run: ./gradlew build --stacktrace

@@ -70,6 +70,7 @@ tasks.register('gametestJar', Jar) {
 tasks.register('runProductionClientGameTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	mods.from(tasks.named('gametestJar'))
 	jvmArgs.add('-Dfabric.client.gametest')
+	runDir = layout.buildDirectory.dir('run/productionClientGameTest')
 	useXVFB = true
 }
 
