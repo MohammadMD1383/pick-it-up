@@ -1,0 +1,60 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and server game tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6.5.0
+      - run: ./gradlew build --stacktrace
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: pick-it-up
+          path: build/libs/
+      - if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: reports
+          path: |
+            build/reports/
+            build/junit.xml
+            build/run/**/logs/
+            build/run/**/crash-reports/
+          if-no-files-found: ignore
+
+  client:
+    name: Client game test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6.5.0
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers xvfb
+      - run: ./gradlew runProductionClientGameTest --stacktrace
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: client-screenshots
+          path: build/run/clientGameTest/screenshots
+          if-no-files-found: ignore

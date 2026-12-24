@@ -1,0 +1,105 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
+}
+
+base {
+	archivesName = 'pick-it-up'
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"pickitup" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'pickitup-test'
+		enableGameTests = true
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def props = [version: project.version, minecraft: project.minecraft_version, loader: project.loader_version]
+	inputs.properties props
+
+	filesMatching('fabric.mod.json') {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from('LICENSE') {
+		rename { "${it}_pick-it-up" }
+	}
+}
+
+// Real client, real mod jar, virtual display. Used by CI.
+tasks.register('runProductionClientGameTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	jvmArgs.add('-Dfabric.client.gametest')
+	useXVFB = true
+}
+
+// `./gradlew publishMods` publishes to every platform whose credentials are present in the environment.
+publishMods {
+	file = jar.archiveFile
+	changelog = providers.environmentVariable('CHANGELOG').orElse('')
+	type = STABLE
+	displayName = "Pick it up! ${project.version} (${project.minecraft_version})"
+	modLoaders.add('fabric')
+
+	if (System.getenv('GITHUB_TOKEN') && System.getenv('GITHUB_REPOSITORY')) {
+		github {
+			accessToken = providers.environmentVariable('GITHUB_TOKEN')
+			repository = providers.environmentVariable('GITHUB_REPOSITORY')
+			commitish = providers.environmentVariable('GITHUB_SHA')
+			tagName = "v${project.version}"
+		}
+	}
+
+	if (System.getenv('MODRINTH_TOKEN') && System.getenv('MODRINTH_PROJECT_ID')) {
+		modrinth {
+			accessToken = providers.environmentVariable('MODRINTH_TOKEN')
+			projectId = providers.environmentVariable('MODRINTH_PROJECT_ID')
+			minecraftVersions.add(project.minecraft_version)
+			requires('fabric-api')
+		}
+	}
+
+	if (System.getenv('CURSEFORGE_TOKEN') && System.getenv('CURSEFORGE_PROJECT_ID')) {
+		curseforge {
+			accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+			projectId = providers.environmentVariable('CURSEFORGE_PROJECT_ID')
+			minecraftVersions.add(project.minecraft_version)
+			client = true
+			server = true
+			requires('fabric-api')
+		}
+	}
+}

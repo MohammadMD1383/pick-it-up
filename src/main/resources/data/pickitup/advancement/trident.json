@@ -1,0 +1,20 @@
+{
+	"parent": "pickitup:root",
+	"display": {
+		"icon": {
+			"id": "minecraft:trident"
+		},
+		"title": {
+			"translate": "advancements.pickitup.trident.title"
+		},
+		"description": {
+			"translate": "advancements.pickitup.trident.description"
+		},
+		"frame": "goal"
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"id": "pickitup-test",
+	"version": "1.0.0",
+	"name": "Pick it up! tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": ["io.github.mohammadmd1383.pickitup.test.PickItUpGameTest"],
+		"fabric-client-gametest": ["io.github.mohammadmd1383.pickitup.test.PickItUpClientGameTest"]
+	},
+	"depends": {
+		"pickitup": "*"
+	}
+}

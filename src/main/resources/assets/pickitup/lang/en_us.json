@@ -1,0 +1,23 @@
+{
+	"key.pickitup.catch": "Catch projectile (needs an empty hand)",
+	"gamerule.pickitup.pick_up_arrows": "Pick up mob arrows",
+	"gamerule.pickitup.pick_up_arrows.description": "Players can collect arrows shot by mobs",
+	"gamerule.pickitup.pick_up_tridents": "Pick up mob tridents",
+	"gamerule.pickitup.pick_up_tridents.description": "Players can collect tridents thrown by mobs",
+	"gamerule.pickitup.worn_tridents": "Worn mob tridents",
+	"gamerule.pickitup.worn_tridents.description": "Tridents taken from mobs have lost part of their durability",
+	"gamerule.pickitup.disarm_throwers": "Disarm trident throwers",
+	"gamerule.pickitup.disarm_throwers.description": "Taking a mob's trident also takes it out of the mob's hand",
+	"gamerule.pickitup.catch_projectiles": "Catch projectiles",
+	"gamerule.pickitup.catch_projectiles.description": "Players can catch mob projectiles mid-air with an empty hand",
+	"advancements.pickitup.root.title": "Pick it up!",
+	"advancements.pickitup.root.description": "Collect something a mob threw at you",
+	"advancements.pickitup.trident.title": "Finders Keepers",
+	"advancements.pickitup.trident.description": "Take a trident from whatever threw it",
+	"advancements.pickitup.catch.title": "Nice Catch!",
+	"advancements.pickitup.catch.description": "Catch a projectile in mid-air with an empty hand",
+	"advancements.pickitup.hot_potato.title": "Hot Potato",
+	"advancements.pickitup.hot_potato.description": "Catch something that is on fire. It hurts",
+	"advancements.pickitup.catch_them_all.title": "Butterfingers No More",
+	"advancements.pickitup.catch_them_all.description": "Catch an arrow, a trident, a snowball, an ice ball, a fireball, a splash potion and a wind charge"
+}

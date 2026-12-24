@@ -1,0 +1,38 @@
+{
+	"parent": "pickitup:catch",
+	"display": {
+		"icon": {
+			"id": "minecraft:wind_charge"
+		},
+		"title": {
+			"translate": "advancements.pickitup.catch_them_all.title"
+		},
+		"description": {
+			"translate": "advancements.pickitup.catch_them_all.description"
+		},
+		"frame": "challenge"
+	},
+	"criteria": {
+		"arrow": {
+			"trigger": "minecraft:impossible"
+		},
+		"trident": {
+			"trigger": "minecraft:impossible"
+		},
+		"snowball": {
+			"trigger": "minecraft:impossible"
+		},
+		"fire_charge": {
+			"trigger": "minecraft:impossible"
+		},
+		"splash_potion": {
+			"trigger": "minecraft:impossible"
+		},
+		"wind_charge": {
+			"trigger": "minecraft:impossible"
+		},
+		"ice_ball": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

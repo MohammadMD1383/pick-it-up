@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "pickitup",
+	"version": "${version}",
+	"name": "Pick it up!",
+	"description": "If a mob threw it at you, it's yours now. Pick up skeleton arrows and drowned tridents, or snatch projectiles right out of the air.",
+	"authors": ["MohammadMD1383"],
+	"contact": {
+		"homepage": "https://github.com/MohammadMD1383/pick-it-up",
+		"sources": "https://github.com/MohammadMD1383/pick-it-up",
+		"issues": "https://github.com/MohammadMD1383/pick-it-up/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/pickitup/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["io.github.mohammadmd1383.pickitup.PickItUp"],
+		"client": ["io.github.mohammadmd1383.pickitup.client.PickItUpClient"]
+	},
+	"mixins": ["pickitup.mixins.json"],
+	"depends": {
+		"fabricloader": ">=${loader}",
+		"minecraft": "~${minecraft}",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

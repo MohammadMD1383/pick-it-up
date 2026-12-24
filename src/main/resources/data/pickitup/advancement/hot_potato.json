@@ -1,0 +1,19 @@
+{
+	"parent": "pickitup:catch",
+	"display": {
+		"icon": {
+			"id": "minecraft:fire_charge"
+		},
+		"title": {
+			"translate": "advancements.pickitup.hot_potato.title"
+		},
+		"description": {
+			"translate": "advancements.pickitup.hot_potato.description"
+		}
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}

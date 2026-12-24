@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"package": "io.github.mohammadmd1383.pickitup.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"AbstractArrowAccessor",
+		"AbstractArrowMixin",
+		"ProjectileMixin",
+		"ThrownTridentMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

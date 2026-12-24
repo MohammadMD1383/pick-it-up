@@ -1,0 +1,19 @@
+{
+	"parent": "pickitup:root",
+	"display": {
+		"icon": {
+			"id": "minecraft:spectral_arrow"
+		},
+		"title": {
+			"translate": "advancements.pickitup.catch.title"
+		},
+		"description": {
+			"translate": "advancements.pickitup.catch.description"
+		}
+	},
+	"criteria": {
+		"done": {
+			"trigger": "minecraft:impossible"
+		}
+	}
+}
