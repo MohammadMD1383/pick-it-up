@@ -57,4 +57,5 @@ jobs:
         with:
           name: client-screenshots
           path: build/run/clientGameTest/screenshots
-          if-no-files-found: ignore
+          # No screenshots means that the test didn't run.
+          if-no-files-found: error

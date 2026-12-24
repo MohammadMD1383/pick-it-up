@@ -60,8 +60,15 @@ jar {
 	}
 }
 
-// Real client, real mod jar, virtual display. Used by CI.
+tasks.register('gametestJar', Jar) {
+	archiveClassifier = 'gametest'
+	destinationDirectory = layout.buildDirectory.dir('gametest')
+	from sourceSets.gametest.output
+}
+
+// Runs the client game test against the real mod jar in a production client. Used by CI.
 tasks.register('runProductionClientGameTest', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	mods.from(tasks.named('gametestJar'))
 	jvmArgs.add('-Dfabric.client.gametest')
 	useXVFB = true
 }
